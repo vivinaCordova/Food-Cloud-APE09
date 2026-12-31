@@ -1,5 +1,54 @@
 # SkyDish — Patio de comidas
 
+## APE 10 · Laboratorio integrador de la Unidad 02
+
+SkyDish reúne platos de varios locales en un pedido. Se conserva MongoDB 7 y Mongoose. Ruta propuesta para AWS con una EC2 pública y otra privada. **MongoDB y DocumentDB no equivalen a RDS. Se requiere excepción docente.** PostgreSQL suspendido. Acceso AWS verificado por túnel SSH. Los 3 locales, 15 platos, 5 cuentas de demostración y 38 imágenes fueron recuperados. Tras registrar una cuenta de prueba hay 6 usuarios y un pedido completado. Sin URL pública verificada.
+
+**Entorno activo**. Seguir el primer apartado de [Operación](docs/APE10_Operacion.md). Mantener abierta una terminal PowerShell con el siguiente comando y visitar http://127.0.0.1:13000 en el navegador.
+
+```powershell
+ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:13000:127.0.0.1:3000 skydish-app
+```
+
+La instalación usa imágenes locales y el volumen skydish-mongo-data. Evitar reaplicar el aprovisionamiento o ejecutar otra vez la semilla.
+
+- [Topología y propuesta de migración](docs/APE10_Arquitectura.md) · [Operación AWS](docs/APE10_Operacion.md) · [Costos](docs/APE10_Costos.md)
+- [Pruebas y consumo](docs/APE10_Informe.md) · [20 evidencias](docs/APE10_Evidencias.md) · [Defensa](docs/APE10_Guion_Demostracion.md)
+
+**Estructura**. frontend contiene React CRA y Nginx multi-stage. gateway distribuye HTTP y Socket.IO a backend/{auth,restaurant,order,payment}-service con Node, Express y Mongoose. backend/common comparte autorización. scripts contiene la semilla Mongo. deploy contiene automatización Bash y Nginx para EC2. infra corresponde al despliegue histórico de Azure. docker-compose.yml conserva APE 9. docker-compose.prod.mongodb.yml usa seis servicios y seed opcional de ECR. deploy/mongo-host.yml pertenece al host de datos. docker-compose.prod.yml se reserva para PostgreSQL.
+
+**Ensayo local en PowerShell**. Requiere Docker Desktop con contenedores Linux, Git Bash, Python 3 con PyYAML, OpenSSL y Compose v2 reciente. Ejecutar en la raíz. El ensayo genera sus propias claves en memoria y usa almacenamiento temporal independiente.
+
+```powershell
+git status -sb
+$env:TARGET='mongodb'
+$env:IMAGE_TAG='ape10-local'
+$env:PLATFORM='linux/amd64'
+& 'C:\Program Files\Git\bin\bash.exe' deploy/build-images.sh
+python deploy/test-local.py
+python deploy/test-external.py
+docker compose ps
+```
+
+**Secuencia de aprovisionamiento futura, solo en entornos nuevos**. Seguir [Operación A–F](docs/APE10_Operacion.md). Tras autorizaciones, ejecutar deploy/publish-images.sh con TARGET=mongodb y la etiqueta aprobada, configurar el host privado mediante deploy/start-mongo.sh y copiar .env.mongodb.example a .env.mongodb en App con permisos 600. Con CA y HTTPS instalados en App ejecutar
+
+```bash
+export TARGET=mongodb
+source deploy/common.sh
+settings
+bash deploy/deploy.sh
+bash deploy/healthcheck.sh "$PUBLIC_ORIGIN"
+bash deploy/monitoring.sh
+```
+
+Para detener App usar compose stop. Revisar costos de ambas instancias y discos por separado. Desde 45,71 USD/mes propuestos.
+
+**Diagnóstico rápido**. Un 502 requiere comprobar gateway y salud de Node. Ante errores de origen, revisar PUBLIC_ORIGIN, HTTPS y la compilación same-origin. Para fallos Mongo comprobar CA, SAN, DNS privado, autenticación y SG.
+
+---
+
+## Documentación previa de SkyDish y APE 9
+
 Sistema de pedidos para un **patio de comidas** con varios locales, construido con
 microservicios Node.js y desplegable en **Azure for Students**. Proyecto de la
 asignatura Computación en la Nube (UNL), Unidad 2.

@@ -1,0 +1,99 @@
+name: skydish-prod
+x-runtime: &runtime
+  restart: unless-stopped
+  platform: ${PLATFORM:?}
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+x-env: &env
+  NODE_ENV: production
+  DB_ENGINE: postgres
+  PGHOST: ${PGHOST:?}
+  PGPORT: ${PGPORT:-5432}
+  PGUSER: ${PGUSER:?}
+  PGPASSWORD: ${PGPASSWORD:?}
+  PGDATABASE: ${PGDATABASE:?}
+  PGSSLMODE: verify-full
+  PGSSLROOTCERT: /certs/rds.pem
+  JWT_SECRET: ${JWT_SECRET:?}
+  INTERNAL_API_KEY: ${INTERNAL_API_KEY:?}
+  CORS_ORIGIN: ${PUBLIC_ORIGIN:?}
+x-db: &db
+  type: bind
+  source: ./secrets/rds.pem
+  target: /certs/rds.pem
+  read_only: true
+  bind: {create_host_path: false}
+x-service: &service
+  <<: *runtime
+  volumes: [*db]
+  networks: [api, outbound]
+services:
+  auth:
+    <<: *service
+    image: ${REGISTRY:?}/skydish-auth:${IMAGE_TAG:?}
+    environment:
+      <<: *env
+      PORT: "5001"
+  restaurant:
+    <<: *service
+    image: ${REGISTRY:?}/skydish-restaurant:${IMAGE_TAG:?}
+    environment:
+      <<: *env
+      PORT: "5002"
+    volumes:
+      - *db
+      - uploads:/app/restaurant-service/uploads
+  order:
+    <<: *service
+    image: ${REGISTRY:?}/skydish-order:${IMAGE_TAG:?}
+    environment:
+      <<: *env
+      PORT: "5005"
+      TZ: America/Guayaquil
+      RESTAURANT_URL: http://restaurant:5002
+  payment:
+    <<: *service
+    image: ${REGISTRY:?}/skydish-payment:${IMAGE_TAG:?}
+    environment:
+      <<: *env
+      PORT: "5004"
+      ORDER_URL: http://order:5005
+  gateway:
+    <<: *runtime
+    image: ${REGISTRY:?}/skydish-gateway:${IMAGE_TAG:?}
+    networks: [api]
+    environment:
+      AUTH_HOST: auth:5001
+      RESTAURANT_HOST: restaurant:5002
+      ORDER_HOST: order:5005
+      PAYMENT_HOST: payment:5004
+    depends_on:
+      auth: {condition: service_healthy, restart: true}
+      restaurant: {condition: service_healthy, restart: true}
+      payment: {condition: service_healthy, restart: true}
+      order: {condition: service_healthy, restart: true}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+  web:
+    <<: *runtime
+    image: ${REGISTRY:?}/skydish-web:${IMAGE_TAG:?}
+    networks: [api, edge]
+    volumes: ["./deploy/web.conf:/etc/nginx/conf.d/default.conf:ro"]
+    ports: ["127.0.0.1:3000:8080"]
+    depends_on:
+      gateway: {condition: service_healthy, restart: true}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/index.html"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+networks:
+  api: {internal: true}
+  outbound: {}
+  edge: {}
+volumes:
+  uploads: {}

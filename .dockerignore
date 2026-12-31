@@ -14,3 +14,7 @@
 **/.git
 **/node_modules
 **/build
+.release
+**/*.dump
+**/*.sql.gz
+**/*.ppk

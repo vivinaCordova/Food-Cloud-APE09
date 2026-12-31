@@ -2,6 +2,15 @@
 .env
 .env.*
 !.env.example
+!.env.production.example
+!.env.mongodb.example
+.env.mongodb
+*.crt
+*.csr
+/.release/
+*.sql.gz
+*.dump
+*.ppk
 *.env
 !*.env.example
 *.pem

@@ -1,0 +1,36 @@
+name: skydish-data
+
+services:
+  mongo:
+    image: ${MONGO_IMAGE:?}
+    restart: unless-stopped
+    command:
+      - mongod
+      - --auth
+      - --bind_ip_all
+      - --tlsMode
+      - requireTLS
+      - --tlsCertificateKeyFile
+      - /tls/server.pem
+      - --tlsCAFile
+      - /tls/ca.pem
+      - --tlsAllowConnectionsWithoutCertificates
+    ports:
+      - "${PRIVATE_IP:?}:27017:27017"
+    volumes:
+      - mongo_data:/data/db
+      - type: bind
+        source: ./secrets
+        target: /tls
+        read_only: true
+        bind:
+          create_host_path: false
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  mongo_data:
+    name: skydish-mongo-data
