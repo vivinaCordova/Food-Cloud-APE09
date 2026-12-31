@@ -44,7 +44,7 @@ Si quiere ver la creación recurso por recurso en el portal, siga
 
 ```bash
 git clone https://github.com/vivinaCordova/Food-Cloud-APE09.git
-cd Food-Cloud-APE09 && git checkout ape9-cordova
+cd Food-Cloud-APE09 && git checkout ape9-limpio
 cd infra
 cp -n config.env.example config.env
 read -rs -p "Password de demo: " SEED_PASSWORD

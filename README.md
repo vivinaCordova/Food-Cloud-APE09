@@ -88,10 +88,10 @@ infra/                 scripts de Azure CLI
 
 ## Levantar en local (Docker Compose)
 
-Se necesita Git, PowerShell y Docker Desktop con contenedores Linux y Compose v2 o posterior. La rama `ape9-cordova` debe estar publicada para clonar esta entrega. Si ya tienes la carpeta de trabajo, abre la terminal en su raíz y omite el primer bloque.
+Se necesita Git, PowerShell y Docker Desktop con contenedores Linux y Compose v2 o posterior. Si ya tienes la carpeta de trabajo, abre la terminal en su raíz y omite el primer bloque.
 
 ```powershell
-git clone --branch ape9-cordova https://github.com/vivinaCordova/Food-Cloud-APE09.git Food-Cloud-APE09
+git clone --branch ape9-limpio https://github.com/vivinaCordova/Food-Cloud-APE09.git Food-Cloud-APE09
 Set-Location Food-Cloud-APE09
 ```
 

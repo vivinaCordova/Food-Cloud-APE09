@@ -2,7 +2,7 @@
 
 ## Arquitectura de SkyDish
 
-Revisión inicial en la rama `ape9-cordova`, commit `4788e78`, con el árbol limpio. El repositorio separa el cliente, los servicios, el gateway y la carga inicial. Los scripts de Azure en `infra/` y los flujos de GitHub Actions conservan su despliegue independiente.
+Rama de entrega `ape9-limpio`. La revisión inicial partió del commit `4788e78` con el árbol limpio. El repositorio separa el cliente, los servicios, el gateway y la carga inicial. Los scripts de Azure en `infra/` y los flujos de GitHub Actions conservan su despliegue independiente.
 
 | Servicio | Puerto local → contenedor | Responsabilidad y dependencias |
 | --- | --- | --- |
