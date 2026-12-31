@@ -169,9 +169,3 @@ con un solo gateway público. Paso a paso en [`infra/README.md`](infra/README.md
 3. GitHub Actions publica la web en Azure Storage (`deploy-frontends.yml`).
 4. `infra/pruebas.sh` recorre el flujo completo y revisa la red y la seguridad.
 
-## Origen
-
-Basado en el proyecto *SkyDish – Food Delivery Microservices* (créditos del equipo
-original en [`members.md`](members.md) y [`submission.txt`](submission.txt)),
-reorganizado como patio de comidas: sin repartidores, con todos los módulos
-conectados en un solo flujo.
