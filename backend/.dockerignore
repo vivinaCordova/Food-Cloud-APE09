@@ -1,0 +1,30 @@
+# Contexto de build `backend/`: cada imagen incluye su servicio y `common/`.
+**/node_modules
+**/.git
+**/.gitignore
+.env
+**/.env
+**/.env.*
+# Pruebas: no van en la imagen de producción.
+**/test
+**/__tests__
+**/*.test.js
+# Imágenes subidas en local: solo entran las del seed.
+**/uploads/*
+!**/uploads/seed-*
+**/docker-compose.yml
+**/*.md
+**/readme.txt
+npm-debug.log
+**/.env*
+**/*.env
+**/.npmrc
+**/*.key
+**/*.pem
+**/*.pfx
+**/*.p12
+**/.aws
+**/secrets
+**/*.log
+**/.vscode
+**/coverage

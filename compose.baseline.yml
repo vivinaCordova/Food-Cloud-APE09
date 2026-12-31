@@ -1,0 +1,5 @@
+services:
+  web:
+    image: skydish-web:baseline
+    build:
+      dockerfile: Dockerfile.baseline

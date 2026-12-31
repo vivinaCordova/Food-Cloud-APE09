@@ -1,0 +1,16 @@
+
+**/.env*
+**/*.env
+**/.npmrc
+**/*.key
+**/*.pem
+**/*.pfx
+**/*.p12
+**/.aws
+**/secrets
+**/*.log
+**/.vscode
+**/coverage
+**/.git
+**/node_modules
+**/build

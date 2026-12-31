@@ -1,0 +1,15 @@
+# Una sola etapa conserva Node, fuentes, dependencias y herramientas.
+FROM node:22-bookworm
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends nginx
+COPY package.json package-lock.json ./
+RUN npm ci --legacy-peer-deps --no-audit --no-fund
+COPY public/ public/
+COPY src/ src/
+ARG REACT_APP_API_URL=http://localhost:8080
+ARG REACT_APP_STRIPE_PUBLISHABLE_KEY=
+RUN CI=false npm run build && mkdir -p /usr/share/nginx/html && cp -r build/. /usr/share/nginx/html/
+COPY nginx.conf /etc/nginx/sites-enabled/default
+EXPOSE 8080
+ENTRYPOINT ["nginx"]
+CMD ["-g", "daemon off;"]

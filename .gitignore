@@ -1,0 +1,17 @@
+# Variables de entorno locales (no subir secretos)
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+.npmrc
+.aws/
+.vscode/
+*.log
+secrets/
+coverage/
+node_modules/
