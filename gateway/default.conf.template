@@ -1,0 +1,55 @@
+# Enrutamiento por prefijo: /<servicio>/... -> http://<container-app>/...
+# El prefijo se elimina gracias a la barra final en proxy_pass.
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80;
+    server_name _;
+
+    client_max_body_size 10m;
+
+    # Cabeceras comunes (incluye soporte de WebSocket para Socket.IO)
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+
+    # Sin búfer en disco: las respuestas se envían directamente al cliente. Con el
+    # búfer por defecto, las respuestas grandes (imágenes subidas) llegaban cortadas
+    # al pasar por archivos temporales del contenedor.
+    proxy_buffering off;
+    proxy_request_buffering off;
+    proxy_max_temp_file_size 0;
+
+    location = /health {
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Las rutas servicio → servicio (/internal/...) nunca se publican: solo se
+    # usan dentro de la red (order → restaurant, payment → order). Las
+    # ubicaciones con expresión regular tienen prioridad sobre las de prefijo.
+    location ~ ^/[^/]+/internal(/|$) {
+        default_type text/plain;
+        return 404 "Not Found\n";
+    }
+
+    location /auth/       { proxy_pass http://${AUTH_HOST}/; }
+    location /restaurant/ { proxy_pass http://${RESTAURANT_HOST}/; }
+    # Incluye Socket.IO: /order/socket.io/
+    location /order/      { proxy_pass http://${ORDER_HOST}/; }
+    # Incluye el webhook de Stripe: /payment/api/payment/webhook
+    location /payment/    { proxy_pass http://${PAYMENT_HOST}/; }
+
+    location / {
+        default_type text/plain;
+        return 404 "SkyDish API Gateway\n";
+    }
+}

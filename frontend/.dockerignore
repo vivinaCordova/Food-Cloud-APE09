@@ -1,0 +1,9 @@
+node_modules
+build
+.env
+.env.local
+.env.*.local
+npm-debug.log
+# Pruebas: no hacen falta para compilar.
+**/*.test.js
+src/setupTests.js
